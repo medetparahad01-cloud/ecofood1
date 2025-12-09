@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>EcoFood — Онлайн дүкен</title>
+  <meta name="description" content="Таза және дәмді полуфабрикаттар — манты, пельмени, самса, котлеттер. Жылдам тапсырыс және жеткізу.">
+  <style>
+    /* ---------- COLORS & TYPO ---------- */
+    :root{
+      --green-600:#10b981;   /* accent */
+      --green-400:#34d399;
+      --black:#0b1220;
+      --muted:#6b7280;
+      --bg:#f7fdf8;
+      --card:#ffffff;
+      --glass: rgba(255,255,255,0.8);
+      --shadow: 0 10px 30px rgba(11,18,32,0.08);
+      --radius:14px;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg,var(--bg),#ecfdf3);color:var(--black);-webkit-font-smoothing:antialiased}
+    a{color:inherit;text-decoration:none}
+    button{font-family:inherit}
+
+    /* ---------- HEADER ---------- */
+    header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 24px;background:transparent;position:sticky;top:0;backdrop-filter: blur(6px);z-index:60}
+    .brand{display:flex;align-items:center;gap:14px}
+    .logo-wrap{display:flex;align-items:center;gap:10px}
+    .logo-img{width:56px;height:56px;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--green-400),var(--green-600));box-shadow:var(--shadow);color:#fff;font-weight:800}
+    .site-title{font-size:18px;font-weight:800}
+    nav{display:flex;gap:10px;align-items:center}
+    .nav-link{padding:8px 12px;border-radius:10px;color:var(--black);font-weight:600;opacity:0.85}
+    .nav-link.active{background:rgba(16,185,129,0.12);color:var(--green-600)}
+    .top-controls{display:flex;gap:10px;align-items:center}
+
+    /* ---------- SEARCH ---------- */
+    .search{display:flex;align-items:center;gap:8px;background:var(--card);padding:8px;border-radius:12px;box-shadow:var(--shadow);min-width:260px}
+    .search input{border:0;outline:0;padding:6px;font-size:14px;background:transparent;width:240px}
+    .search svg{opacity:0.6}
+
+    /* ---------- LAYOUT ---------- */
+    .container{max-width:1200px;margin:24px auto;padding:0 20px}
+    .hero{display:grid;grid-template-columns:1fr 420px;gap:28px;align-items:center;margin-bottom:18px}
+    .hero-card{background:linear-gradient(180deg, #fff, #f7fffa);padding:28px;border-radius:16px;box-shadow:var(--shadow)}
+    .hero h1{margin:0 0 8px;font-size:30px;color:var(--black)}
+    .hero p{margin:0;color:var(--muted)}
+    .hero-cta{display:flex;gap:12px;margin-top:18px}
+
+    /* ---------- PRODUCTS & SIDEBAR ---------- */
+    .layout{display:grid;grid-template-columns:260px 1fr;gap:18px}
+    .sidebar{background:var(--card);padding:14px;border-radius:12px;box-shadow:var(--shadow);height:fit-content}
+    .section-title{font-weight:800;margin-bottom:10px}
+    .category-list{display:flex;flex-direction:column;gap:8px}
+    .category-btn{padding:8px;border-radius:10px;border:1px solid rgba(11,18,32,0.06);background:transparent;text-align:left;cursor:pointer}
+    .category-btn.active{background:linear-gradient(90deg, rgba(16,185,129,0.12), rgba(16,185,129,0.06));border-color:rgba(16,185,129,0.18);color:var(--green-600);font-weight:700}
+
+    .products{display:flex;flex-direction:column;gap:12px}
+    .toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:10px}
+
+    .card{background:var(--card);border-radius:12px;padding:12px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px;overflow:hidden;border:1px solid rgba(11,18,32,0.03)}
+    .card .img{height:150px;border-radius:10px;background:linear-gradient(180deg,#fff,#f1fff5);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--muted);font-size:13px}
+    .pname{font-weight:800}
+    .pdesc{color:var(--muted);font-size:13px}
+    .price-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .price{font-weight:900;color:var(--green-600);font-size:18px}
+    .market{color:var(--muted);font-size:13px;text-decoration:line-through}
+    .card-actions{display:flex;gap:8px;align-items:center;justify-content:flex-end}
+    .btn{padding:8px 12px;border-radius:10px;border:0;background:var(--green-600);color:white;font-weight:800;cursor:pointer}
+    .btn.outline{background:transparent;border:1px solid rgba(11,18,32,0.06);color:var(--black)}
+    .badge{background:var(--green-600);color:white;padding:4px 8px;border-radius:8px;font-weight:800;font-size:12px}
+
+    /* ---------- CART PREVIEW ---------- */
+    .cart-preview{position:fixed;right:18px;bottom:18px;background:linear-gradient(180deg,#fff,#f7fff3);padding:12px;border-radius:12px;box-shadow:var(--shadow);display:flex;gap:12px;align-items:center}
+    .cart-count{background:#fff;color:var(--green-600);padding:6px 8px;border-radius:8px;font-weight:800}
+    .cart-mini{min-width:260px}
+
+    /* ---------- FOOTER ---------- */
+    footer{margin-top:28px;padding:24px;text-align:center;color:var(--muted);font-size:14px}
+
+    /* ---------- PAGES ---------- */
+    .page{display:none}
+    .page.active{display:block}
+
+    /* ---------- RESPONSIVE ---------- */
+    @media(max-width:1000px){.grid{grid-template-columns:repeat(2,1fr)}.hero{grid-template-columns:1fr} .layout{grid-template-columns:1fr}}
+    @media(max-width:640px){.grid{grid-template-columns:1fr}.search input{width:120px}.hero h1{font-size:22px}.logo-img{width:48px;height:48px}}
+    /* small touches */
+    .muted{color:var(--muted)}
+  </style>
+</head>
+<body>
+  <!-- HEADER -->
+  <header>
+    <div class="brand">
+      <div class="logo-wrap">
+        <!-- Replace logo.png in same folder to use your real logo. If absent, inline SVG shows. -->
+        <div class="logo-img" aria-hidden="true">
+         <img src="logo.png"alt="Logo" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:12px">
+
+          <svg id="logoFallback" viewBox="0 0 48 48" width="34" height="34" style="display:none">
+            <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#10b981"/></linearGradient></defs>
+            <rect rx="8" width="48" height="48" fill="url(#g)"></rect>
+            <text x="50%" y="58%" font-size="22" text-anchor="middle" fill="#fff" font-weight="800">EF</text>
+          </svg>
+        </div>
+        <div>
+          <div class="site-title">EcoFood</div>
+          <div style="font-size:12px;color:var(--muted)">Таза. Дәмді. Жылдам.</div>
+        </div>
+      </div>
+    </div>
+
+    <nav>
+      <a href="#home" class="nav-link active" data-route="home">Басты бет</a>
+      <a href="#products" class="nav-link" data-route="products">Өнімдер</a>
+      <a href="#cart" class="nav-link" data-route="cart">Себет</a>
+      <a href="#contact" class="nav-link" data-route="contact">Байланыс</a>
+    </nav>
+
+    <div class="top-controls">
+      <div class="search" role="search" aria-label="product search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M21 21l-4.35-4.35" stroke="#1f2937" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="11" cy="11" r="6" stroke="#1f2937" stroke-width="2"/></svg>
+        <input id="globalSearch" placeholder="Іздеу: манты, пельмени..." aria-label="search products" />
+      </div>
+      <button id="cartBtn" class="btn outline" title="Себетті ашу">Себет (<span id="navCartCount">0</span>)</button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <div class="container">
+    <!-- HOME PAGE -->
+    <section id="home" class="page active">
+      <div class="hero">
+        <div class="hero-card">
+          <h1>Жылдам және дәмді полуфабрикаттар</h1>
+          <p>Мантыдан бастап котлеттерге дейін — үйдегі дәмді тағамды оңай дайынданыз. Қазір таңдап, тапсырыс беріңіз немесе дүкеннен алыңыз.</p>
+          <div class="hero-cta">
+            <button class="btn" data-route-link="products">Өнімдерге өту</button>
+            <button class="btn outline" data-route-link="contact">Байланыс</button>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div class="hero-card" style="display:flex;flex-direction:column;gap:10px;align-items:flex-start">
+            <div style="display:flex;align-items:center;gap:10px">
+              <div style="width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--green-400),var(--green-600));display:flex;align-items:center;justify-content:center;color:white;font-weight:800">✓</div>
+              <div>
+                <div style="font-weight:800">Таза өнімдер</div>
+                <div class="muted" style="font-size:13px">Жергілікті шикізат</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div style="width:44px;height:44px;border-radius:10px;background:#0b1220;color:white;display:flex;align-items:center;justify-content:center;font-weight:800">🚚</div>
+              <div>
+                <div style="font-weight:800">Жылдам жеткізу</div>
+                <div class="muted" style="font-size:13px">Қала ішінде  20-30 минут </div>
+              </div>
+            </div>
+          </div>
+          <div class="hero-card" style="display:flex;align-items:center;gap:12px;justify-content:center">
+            <div style="font-weight:800">Арнайы ұсыныс!</div>
+            <div class="muted">Алғашқы тапсырысыңызға 10% жеңілдік — купон: <span class="badge">WELCOME10</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:18px" class="layout">
+        <aside class="sidebar" aria-label="Filters">
+          <div>
+            <div class="section-title">Категориялар</div>
+            <div class="category-list" id="categoryList"></div>
+          </div>
+
+          <div style="height:12px"></div>
+          <div>
+            <div class="section-title">Баға</div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <input id="minPrice" type="number" placeholder="Мин ₸" style="flex:1;padding:8px;border-radius:8px;border:1px solid rgba(11,18,32,0.06)">
+              <input id="maxPrice" type="number" placeholder="Макс ₸" style="flex:1;padding:8px;border-radius:8px;border:1px solid rgba(11,18,32,0.06)">
+            </div>
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <button id="applyPrice" class="btn outline">Сүзу</button>
+              <button id="clearPrice" class="btn">Тазалау</button>
+            </div>
+          </div>
+
+          <div style="height:12px"></div>
+          <div>
+            <div class="section-title">Сұрыптау</div>
+            <select id="sortBy" style="width:100%;padding:10px;border-radius:10px;border:1px solid rgba(11,18,32,0.06)">
+              <option value="relevance">Сәйкестік бойынша</option>
+              <option value="price-asc">Баға: арзаннан</option>
+              <option value="price-desc">Баға: қымбаттан</option>
+            </select>
+          </div>
+        </aside>
+
+        <section class="products">
+          <div class="toolbar">
+            <div style="display:flex;gap:8px;align-items:center">
+              <div class="section-title" id="resultsTitle">Барлық өнімдер</div>
+              <div class="muted" id="resultsCount">0 өнім</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <div class="muted">Көрініс:</div>
+              <button id="viewGrid" class="btn outline">Тор</button>
+              <button id="viewList" class="btn outline">Тізім</button>
+            </div>
+          </div>
+
+          <div id="productGrid" class="grid" aria-live="polite"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- PRODUCTS PAGE (same as products view but separate route) -->
+    <section id="products" class="page">
+      <div class="section-title">Барлық өнімдер</div>
+      <div style="margin-top:12px">
+        <div id="productGridPage" class="grid"></div>
+      </div>
+    </section>
+
+    <!-- CART PAGE -->
+    <section id="cart" class="page">
+      <div class="section-title">Себет</div>
+      <div style="margin-top:12px">
+        <div id="cartContents"></div>
+        <div id="cartEmpty" class="muted" style="display:none">Себет бос — өнім қосыңыз.</div>
+        <div style="margin-top:16px;display:flex;justify-content:flex-end;gap:10px">
+          <div class="muted" id="cartTotal"></div>
+          <button id="clearCart" class="btn outline">Босату</button>
+          <button id="checkout" class="btn">Төлеу (эмуляция)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT PAGE -->
+    <section id="contact" class="page">
+      <div class="section-title">Байланыс</div>
+      <div style="margin-top:8px;background:var(--card);padding:18px;border-radius:12px;box-shadow:var(--shadow);max-width:720px">
+        <p class="muted">Сұрақтарыңыз болса немесе серіктестік үшін хабарласыңыз:</p>
+        <form id="contactForm" style="display:flex;flex-direction:column;gap:8px">
+          <input id="cName" placeholder="Атыңыз" required style="padding:10px;border-radius:8px;border:1px solid rgba(11,18,32,0.06)">
+          <input id="cPhone" placeholder="Телефон немесе email" required style="padding:10px;border-radius:8px;border:1px solid rgba(11,18,32,0.06)">
+          <textarea id="cMsg" placeholder="Хабарлама" rows="4" style="padding:10px;border-radius:8px;border:1px solid rgba(11,18,32,0.06)"></textarea>
+          <div style="display:flex;gap:8px;justify-content:flex-end">
+            <button type="submit" class="btn">Жіберу</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <footer>© <span id="year"></span> Полуфабрикаттар — Барлық құқықтар қорғалған</footer>
+  </div>
+
+  <!-- CART MINI PREVIEW -->
+  <div class="cart-preview" role="status" aria-live="polite">
+    <div style="font-weight:800">Себет</div>
+    <div class="cart-count" id="cartCount">0</div>
+    <div class="cart-mini muted">Тауарлар: <span id="miniItems">0</span></div>
+    <button id="openCart" class="btn outline">Ашу</button>
+  </div>
+
+  <script>
+    /*************** Sample product database (expandable) ***************/
+    const PRODUCTS = [
+      {id:101, name:'Манты', category:'Ұлттық', price:2800, market:3000, desc:'Үй стиліндегі шырынды манты — ет+пияз.'},
+      {id:102, name:'Пельмени (1 кг)', category:'Ұлттық', price:2500, market:2700, desc:'Классикалық пельмени, қалың фарш.'},
+      {id:103, name:'Самса (6 дана)', category:'Ұлттық', price:900, market:1000, desc:'Қамырдан, қуырылған.'},
+      {id:104, name:'Котлет — үй (1 кг)', category:'Ет өнімдері', price:3200, market:3500, desc:'Тауық/сиырдан қолдан жасалған.'},
+      {id:105, name:'Донер еті (1 кг)', category:'Фастфуд', price:4200, market:4500, desc:'Маринадталған, пісірілген.'},
+      {id:106, name:'Пицца негізі (1 дана)', category:'Фастфуд', price:700, market:800, desc:'Үй пешіне арналған дайын негіз.'},
+      {id:107, name:'Наггетс (500 г)', category:'Фастфуд', price:1500, market:1700, desc:'Тауықтан жасалған хрустящий.'},
+      {id:108, name:'Вареники картоп (1 кг)', category:'Үй тағамдары', price:2300, market:2500, desc:'Ішіне картоп пюресі.'},
+      {id:109, name:'Бешбармақ ет (1 кг)', category:'Ұлттық', price:3800, market:4100, desc:'Қайнатылған, туралған ет.'},
+      {id:110, name:'Голубцы (1 кг)', category:'Үй тағамдары', price:2400, market:2600, desc:'Қапталған капуста құрамында ет.'},
+      {id:111, name:'Көкөніс қоспасы (борщқа) 1 кг', category:'Көкөніс', price:900, market:1000, desc:'Таза және дайындығы жоғары.'},
+      {id:112, name:'Лазанья пластиналары (500 г)', category:'Еуропа', price:1200, market:1400, desc:'Үй пешінде дайындалатын.'},
+      {id:113, name:'Котлета по-киевски (4 дана)', category:'Еуропа', price:1500, market:1700, desc:'Тауық, майлы ортасы.'},
+      {id:114, name:'Шашлык мини (1 кг)', category:'Ет өнімдері', price:4800, market:5200, desc:'Маринадталған қой еті.'},
+      {id:115, name:'Бауырсақ (20 дана)', category:'Ұлттық', price:1200, market:1400, desc:'Дәстүрлі тәтті тағам.'},
+      {id:116, name:'Қуырдақ қоспасы (500 г)', category:'Ұлттық', price:900, market:1000, desc:'Жылдам дайындалатын ет қоспасы.'},
+      {id:117, name:'Томат соусы (250 г)', category:'Бөлшек', price:300, market:350, desc:'Пицца мен макаронға.'},
+      {id:118, name:'Палтус филесі (500 г)', category:'Балық', price:4200, market:4600, desc:'Теңіз филейі.'},
+      {id:119, name:'Макарон қоспасы (1 кг)', category:'Бөлшек', price:700, market:800, desc:'Тез дайындалатын макарон.'},
+      {id:120, name:'Кебаб мини (8 дана)', category:'Фастфуд', price:1600, market:1800, desc:'Классикалық дәм.'},
+      {id:121, name:'Суши сет (8 дана)', category:'Еуропа', price:2600, market:2900, desc:'Суши ассорти.'},
+      {id:122, name:'Пирожки (8 дана)', category:'Үй тағамдары', price:800, market:900, desc:'Тәтті/татымды ішкі толтырмасы бар.'},
+      {id:123, name:'Балық-котлет (1 кг)', category:'Балық', price:3000, market:3300, desc:'Теңіз балығы негізінде.'},
+      {id:124, name:'Салат қоспасы (400 г)', category:'Көкөніс', price:700, market:800, desc:'Жуылған әрі туралған.'},
+      {id:125, name:'Тауық филесі стейк (1 кг)', category:'Ет өнімдері', price:5200, market:5500, desc:'Стейк дайындауға дайын.'},
+      {id:126, name:'Қуырылған картоп (500 г)', category:'Фастфуд', price:600, market:700, desc:'Қытырлақ дайын картоп.'},
+      {id:127, name:'Тәтті тоқаш (6 дана)', category:'Тәтті', price:700, market:800, desc:'Тәттіге арналған тоқаш.'},
+      {id:128, name:'Палау қоспасы (1 кг)', category:'Ұлттық', price:1400, market:1500, desc:'Палау дайындауға дайын қоспа.'},
+      {id:129, name:'Күріш және көкөніс (1 кг)', category:'Көкөніс', price:900, market:1000, desc:'Дайын гарнирлер.'},
+      {id:130, name:'Чизкейк мини (4 дана)', category:'Тәтті', price:1200, market:1400, desc:'Десерт ретінде.'}
+    ];
+
+    /*************** State ***************/
+    let state = {
+      products: PRODUCTS.slice(),
+      query: '',
+      category: 'Барлығы',
+      priceMin: 0,
+      priceMax: 0,
+      sort: 'relevance',
+      cart: JSON.parse(localStorage.getItem('cart_pf')||'{}')
+    };
+
+    /*************** Utilities ***************/
+    const $ = sel => document.querySelector(sel);
+    const $$ = sel => Array.from(document.querySelectorAll(sel));
+    const formatPrice = v => v.toLocaleString('ru-RU') + ' ₸';
+
+    /*************** Routing between pages (simple) ***************/
+    function setActiveRoute(route){
+      $$('.nav-link').forEach(n => n.classList.toggle('active', n.dataset.route===route));
+      $$('.page').forEach(p => p.classList.toggle('active', p.id===route));
+      // special: render appropriate grid when visiting products page
+      if(route==='products') renderProductGrid($('#productGridPage'), getFilteredProducts());
+      if(route==='cart') renderCart();
+    }
+    // init nav links
+    $$('.nav-link').forEach(a => a.addEventListener('click', (e)=>{ e.preventDefault(); setActiveRoute(a.dataset.route); history.pushState(null,'', '#'+a.dataset.route); }));
+    // hero buttons
+    $$('[data-route-link]').forEach(b => b.addEventListener('click', ()=>{ setActiveRoute(b.dataset.routeLink); history.pushState(null,'', '#'+b.dataset.routeLink); }));
+
+    // handle back/forward
+    window.addEventListener('popstate', ()=> {
+      const r = location.hash ? location.hash.slice(1) : 'home';
+      setActiveRoute(r);
+    });
+
+    // default route from hash
+    (function initRoute(){
+      const r = location.hash ? location.hash.slice(1) : 'home';
+      setActiveRoute(r);
+    })();
+
+    /*************** Render categories ***************/
+    function renderCategories(){
+      const cats = ['Барлығы', ...new Set(PRODUCTS.map(p=>p.category))];
+      const container = $('#categoryList');
+      container.innerHTML = '';
+      cats.forEach(c => {
+        const btn = document.createElement('button');
+        btn.className = 'category-btn' + (c===state.category? ' active':'');
+        btn.textContent = c;
+        btn.addEventListener('click', ()=>{ state.category = c; renderCategories(); renderAllProducts(); });
+        container.appendChild(btn);
+      });
+    }
+
+    /*************** Filtering & Sorting ***************/
+    function getFilteredProducts(){
+      let out = PRODUCTS.filter(p=>{
+        const q = state.query.trim().toLowerCase();
+        if(q){
+          if(!(p.name.toLowerCase().includes(q) || (p.desc && p.desc.toLowerCase().includes(q)))) return false;
+        }
+        if(state.category && state.category!=='Барлығы' && p.category !== state.category) return false;
+        if(state.priceMin && p.price < state.priceMin) return false;
+        if(state.priceMax && p.price > state.priceMax) return false;
+        return true;
+      });
+      if(state.sort==='price-asc') out.sort((a,b)=>a.price-b.price);
+      if(state.sort==='price-desc') out.sort((a,b)=>b.price-a.price);
+      return out;
+    }
+
+    /*************** Render Product Grid (generic) ***************/
+    function renderProductGrid(container, list){
+      container.innerHTML = '';
+      $('#resultsCount').textContent = list.length + ' өнім';
+      $('#resultsTitle').textContent = state.category==='Барлығы' ? 'Барлық өнімдер' : state.category;
+      list.forEach(p=>{
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="img" role="img" aria-label="${p.name}">${p.name.split(' ').slice(0,2).join(' ')}</div>
+          <div>
+            <div class="pname">${p.name}</div>
+            <div class="pdesc">${p.category} • ${p.desc}</div>
+          </div>
+          <div class="price-row">
+            <div>
+              <div class="price">${formatPrice(p.price)}</div>
+              <div class="market">${formatPrice(p.market)}</div>
+            </div>
+            <div class="card-actions">
+              <button class="btn outline" data-id="${p.id}" data-action="details">Толығырақ</button>
+              <button class="btn" data-id="${p.id}" data-action="add">Себетке қосу</button>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    /*************** Render on the main page grid and page grid ***************/
+    function renderAllProducts(){
+      const list = getFilteredProducts();
+      renderProductGrid($('#productGrid'), list);
+      renderProductGrid($('#productGridPage'), list);
+      // attach events delegated:
+    }
+
+    /*************** Events: Search, Sort, Price filter ***************/
+    $('#globalSearch').addEventListener('input', (e)=>{ state.query = e.target.value; renderAllProducts(); });
+    $('#sortBy').addEventListener('change', (e)=>{ state.sort = e.target.value; renderAllProducts(); });
+    $('#applyPrice').addEventListener('click', ()=>{
+      state.priceMin = Number($('#minPrice').value) || 0;
+      state.priceMax = Number($('#maxPrice').value) || 0;
+      renderAllProducts();
+    });
+    $('#clearPrice').addEventListener('click', ()=>{
+      $('#minPrice').value = ''; $('#maxPrice').value = '';
+      state.priceMin = 0; state.priceMax = 0; renderAllProducts();
+    });
+
+    // grid / list view toggles (simple visual)
+    $('#viewGrid').addEventListener('click', ()=>{ $('.grid').style.gridTemplateColumns = 'repeat(3,1fr)'; });
+    $('#viewList').addEventListener('click', ()=>{ $('.grid').style.gridTemplateColumns = '1fr'; });
+
+    /*************** Delegated clicks for product add/details ***************/
+    document.addEventListener('click', (e)=>{
+      const addBtn = e.target.closest('button[data-action="add"]');
+      const detBtn = e.target.closest('button[data-action="details"]');
+      if(addBtn){
+        const id = Number(addBtn.dataset.id);
+        addToCart(id);
+        addBtn.textContent = 'Қосылды';
+        setTimeout(()=>addBtn.textContent = 'Себетке қосу',900);
+      } else if(detBtn){
+        const id = Number(detBtn.dataset.id);
+        const p = PRODUCTS.find(x=>x.id===id);
+        alert(p.name + '\\n\\n' + p.desc + '\\n\\nБаға: ' + formatPrice(p.price));
+      }
+    });
+
+    /*************** Cart functions ***************/
+    function saveCart(){ localStorage.setItem('cart_pf', JSON.stringify(state.cart)); updateCartUI(); }
+    function addToCart(id, qty=1){
+      state.cart[id] = (state.cart[id] || 0) + qty;
+      saveCart();
+    }
+    function removeFromCart(id){
+      delete state.cart[id]; saveCart();
+    }
+    function updateQty(id, qty){
+      if(qty <= 0) removeFromCart(id); else { state.cart[id] = qty; saveCart(); }
+    }
+
+    function cartSummary(){
+      const items = Object.entries(state.cart).map(([id,q])=>{
+        const p = PRODUCTS.find(x=>x.id==id);
+        return {id, q, name: p.name, price: p.price, subtotal: p.price * q};
+      });
+      const total = items.reduce((s,i)=>s + i.subtotal, 0);
+      return {items, total};
+    }
+
+    function updateCartUI(){
+      const {items,total} = cartSummary();
+      $('#cartCount').textContent = Object.values(state.cart).reduce((a,b)=>a+b,0);
+      $('#navCartCount').textContent = Object.values(state.cart).reduce((a,b)=>a+b,0);
+      $('#miniItems').textContent = items.length;
+    }
+
+    function renderCart(){
+      const {items, total} = cartSummary();
+      const container = $('#cartContents');
+      const empty = $('#cartEmpty');
+      container.innerHTML = '';
+      if(items.length===0){ empty.style.display='block'; $('#cartTotal').textContent=''; $('#cartEmpty').style.display='block'; } else {
+        $('#cartEmpty').style.display='none';
+        const table = document.createElement('div');
+        table.style.display='grid'; table.style.gap='8px';
+        items.forEach(it=>{
+          const row = document.createElement('div');
+          row.style.display='flex'; row.style.justifyContent='space-between'; row.style.alignItems='center'; row.style.gap='8px';
+          row.innerHTML = `
+            <div style="flex:1">
+              <div style="font-weight:800">${it.name}</div>
+              <div class="muted" style="font-size:13px">${it.q} × ${formatPrice(it.price)}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <input type="number" min="0" value="${it.q}" data-id="${it.id}" style="width:72px;padding:6px;border-radius:8px;border:1px solid rgba(11,18,32,0.06)">
+              <div style="font-weight:800">${formatPrice(it.subtotal)}</div>
+              <button class="btn outline" data-remove="${it.id}">Жою</button>
+            </div>
+          `;
+          table.appendChild(row);
+        });
+        container.appendChild(table);
+        $('#cartTotal').textContent = 'Жалпы: ' + formatPrice(total);
+      }
+    }
+
+    // events in cart: quantity change & remove
+    document.addEventListener('input', (e)=>{
+      if(e.target.matches('#cartContents input[type=number]')){
+        const id = Number(e.target.dataset.id);
+        const qty = Number(e.target.value);
+        updateQty(id, qty);
+      }
+    });
+    document.addEventListener('click', (e)=>{
+      if(e.target.matches('#cartContents button[data-remove]')){
+        const id = Number(e.target.dataset.remove);
+        removeFromCart(id);
+        renderCart(); updateCartUI();
+      }
+    });
+
+    $('#clearCart').addEventListener('click', ()=>{
+      if(confirm('Себетті босатқыңыз келеді ме?')) { state.cart = {}; saveCart(); renderCart(); }
+    });
+
+    $('#checkout').addEventListener('click', ()=>{
+      const {items,total} = cartSummary();
+      if(items.length===0) return alert('Себет бос');
+      // Checkout emulation:
+      alert('Төлем эмуляциясы:\\nТапсырыс қабылданды!\\nЖалпы: ' + formatPrice(total));
+      state.cart = {}; saveCart(); renderCart(); setActiveRoute('home'); history.pushState(null,'','#home');
+    });
+
+    // open cart buttons
+    $('#openCart').addEventListener('click', ()=>{ setActiveRoute('cart'); history.pushState(null,'','#cart'); });
+    $('#cartBtn').addEventListener('click', ()=>{ setActiveRoute('cart'); history.pushState(null,'','#cart'); });
+
+    /*************** Contact form ***************/
+    $('#contactForm').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const name = $('#cName').value.trim();
+      const phone = $('#cPhone').value.trim();
+      const msg = $('#cMsg').value.trim();
+      if(!name || !phone) return alert('Аты және байланыс қажет');
+      // emulate sending
+      alert('Хабарлама жіберілді. Біз жақында хабарласамыз.\\n' + name + ' — ' + phone);
+      $('#cName').value=''; $('#cPhone').value=''; $('#cMsg').value='';
+    });
+
+    /*************** Init render ***************/
+    function boot(){
+      renderCategories();
+      renderAllProducts();
+      updateCartUI();
+      renderCart();
+      $('#year').textContent = new Date().getFullYear();
+      // if logo not found, show fallback
+      const img = document.querySelector('.logo-img img');
+      img.onerror = function(){ img.style.display='none'; document.getElementById('logoFallback').style.display='block'; };
+    }
+    boot();
+
+    /*************** Accessibility small helpers ***************/
+    // focus search on "/" key
+    document.addEventListener('keydown', (e)=>{ if(e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA'){ e.preventDefault(); $('#globalSearch').focus(); }});
+
+ </script>
+</body>
+</html> 
